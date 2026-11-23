@@ -20,6 +20,7 @@ const REGISTRARS: &[(SandboxFlags, Registrar)] = &[
         SandboxFlags::DateTime,
         datetime::AstraDateTime::register_to_lua,
     ),
+    (SandboxFlags::VM, vm::register_to_lua),
     (SandboxFlags::AstraSerde, astra_serde::register_to_lua),
     (SandboxFlags::Crypto, crypto::register_to_lua),
     (SandboxFlags::Database, database::Database::register_to_lua),
@@ -44,21 +45,22 @@ pub async fn register_components(
         }
     } else {
         // restricted VM: stub the base, then register only allowed components
-
-        globals::sanitize_base(lua)?;
-
+        if allow_list.contains(&SandboxFlags::Globals) {
+            globals::register_to_lua(lua)?;
+        } else {
+            globals::sanitize_base(lua)?;
+        }
         if allow_list.contains(&SandboxFlags::None) {
             return Ok(());
+        }
+        if allow_list.contains(&SandboxFlags::Import) {
+            import::register_to_lua(lua, allow_list.to_vec())?;
         }
 
         for (flag, method) in REGISTRARS {
             if allow_list.contains(flag) {
                 method(lua)?;
             }
-        }
-
-        if allow_list.contains(&SandboxFlags::Import) {
-            import::register_to_lua(lua, allow_list.to_vec())?;
         }
     }
 
@@ -71,6 +73,7 @@ pub enum SandboxFlags {
     None,
     Globals,
     Import,
+    VM,
     Utils,
     #[value(name = "serde")]
     AstraSerde,

@@ -38,6 +38,10 @@ pub async fn run_command(config: RunConfiguration) {
         }
     };
 
+    if let Err(e) = super::remove_old_runtime() {
+        error!("{e:?}");
+    }
+
     run_command_prerequisite(
         lua,
         &config.allow_list,
@@ -77,7 +81,7 @@ pub async fn run_command(config: RunConfiguration) {
     }
 }
 
-async fn run_command_prerequisite(
+pub async fn run_command_prerequisite(
     lua: &mlua::Lua,
     allow_list: &[crate::components::SandboxFlags],
     file_path: &str,
@@ -85,10 +89,6 @@ async fn run_command_prerequisite(
     extra_args: Option<Vec<String>>,
     is_headless: bool,
 ) {
-    if let Err(e) = super::remove_old_runtime() {
-        error!("{e:?}");
-    }
-
     let stdlib_path = stdlib_path.unwrap_or("astra".to_string());
 
     if let Err(e) = lua.set_named_registry_value("stdlib_path", PathBuf::from(stdlib_path.clone()))
