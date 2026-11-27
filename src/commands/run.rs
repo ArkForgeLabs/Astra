@@ -8,7 +8,7 @@ pub struct RunConfiguration {
     pub code: Option<String>,
     pub stdlib_path: Option<String>,
     pub extra_args: Option<Vec<String>>,
-    pub allow_list: Vec<crate::components::SandboxFlags>,
+    pub allow_list: Vec<crate::components::SandboxFlag>,
 }
 
 /// Runs a Lua script.
@@ -83,7 +83,7 @@ pub async fn run_command(config: RunConfiguration) {
 
 pub async fn run_command_prerequisite(
     lua: &mlua::Lua,
-    allow_list: &[crate::components::SandboxFlags],
+    allow_list: &[crate::components::SandboxFlag],
     file_path: &str,
     stdlib_path: Option<String>,
     extra_args: Option<Vec<String>>,

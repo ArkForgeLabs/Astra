@@ -14,29 +14,29 @@ pub mod vm;
 
 type Registrar = fn(&mlua::Lua) -> mlua::Result<()>;
 
-const REGISTRARS: &[(SandboxFlags, Registrar)] = &[
-    (SandboxFlags::Globals, globals::register_to_lua),
+const REGISTRARS: &[(SandboxFlag, Registrar)] = &[
+    (SandboxFlag::Globals, globals::register_to_lua),
     (
-        SandboxFlags::DateTime,
+        SandboxFlag::DateTime,
         datetime::AstraDateTime::register_to_lua,
     ),
-    (SandboxFlags::VM, vm::register_to_lua),
-    (SandboxFlags::AstraSerde, astra_serde::register_to_lua),
-    (SandboxFlags::Crypto, crypto::register_to_lua),
-    (SandboxFlags::Database, database::Database::register_to_lua),
-    (SandboxFlags::FileSystem, file_system::register_to_lua),
+    (SandboxFlag::VM, vm::register_to_lua),
+    (SandboxFlag::AstraSerde, astra_serde::register_to_lua),
+    (SandboxFlag::Crypto, crypto::register_to_lua),
+    (SandboxFlag::Database, database::Database::register_to_lua),
+    (SandboxFlag::FileSystem, file_system::register_to_lua),
     (
-        SandboxFlags::HttpClient,
+        SandboxFlag::HttpClient,
         http::client::HTTPClientRequest::register_to_lua,
     ),
-    (SandboxFlags::HttpServer, http::server::register_to_lua),
-    (SandboxFlags::Templates, templates::register_to_lua),
-    (SandboxFlags::Utils, utils::register_to_lua),
+    (SandboxFlag::HttpServer, http::server::register_to_lua),
+    (SandboxFlag::Templates, templates::register_to_lua),
+    (SandboxFlag::Utils, utils::register_to_lua),
 ];
 
 pub async fn register_components(
     lua: &mlua::Lua,
-    allow_list: &[crate::components::SandboxFlags],
+    allow_list: &[crate::components::SandboxFlag],
 ) -> mlua::Result<()> {
     if allow_list.is_empty() {
         // fully open runtime: register everything
@@ -45,15 +45,15 @@ pub async fn register_components(
         }
     } else {
         // restricted VM: stub the base, then register only allowed components
-        if allow_list.contains(&SandboxFlags::Globals) {
+        if allow_list.contains(&SandboxFlag::Globals) {
             globals::register_to_lua(lua)?;
         } else {
             globals::sanitize_base(lua)?;
         }
-        if allow_list.contains(&SandboxFlags::None) {
+        if allow_list.contains(&SandboxFlag::None) {
             return Ok(());
         }
-        if allow_list.contains(&SandboxFlags::Import) {
+        if allow_list.contains(&SandboxFlag::Import) {
             import::register_to_lua(lua, allow_list.to_vec())?;
         }
 
@@ -69,7 +69,7 @@ pub async fn register_components(
 
 #[derive(Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "kebab-case")]
-pub enum SandboxFlags {
+pub enum SandboxFlag {
     None,
     Globals,
     Import,

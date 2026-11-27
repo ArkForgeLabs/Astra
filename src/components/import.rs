@@ -3,7 +3,7 @@ use std::path::{MAIN_SEPARATOR_STR, PathBuf};
 
 pub fn register_to_lua(
     lua: &mlua::Lua,
-    allow_list: Vec<crate::components::SandboxFlags>,
+    allow_list: Vec<crate::components::SandboxFlag>,
 ) -> mlua::Result<()> {
     if let Ok(function) = lua.globals().get::<mlua::Function>("require") {
         lua.globals()
@@ -56,7 +56,7 @@ pub fn register_to_lua(
 
 async fn import(
     lua: &mlua::Lua,
-    allow_list: &[crate::components::SandboxFlags],
+    allow_list: &[crate::components::SandboxFlag],
     key_id: &str,
     path: &str,
 ) -> mlua::Result<mlua::Value> {
@@ -90,7 +90,7 @@ async fn import(
 
 pub async fn find_first_lua_match_with_content(
     lua: Option<&mlua::Lua>,
-    allow_list: &[crate::components::SandboxFlags],
+    allow_list: &[crate::components::SandboxFlag],
     current_script_path: &str,
     module_name: &str,
 ) -> Option<(PathBuf, String)> {
@@ -222,23 +222,23 @@ fn build_candidates(
         .collect()
 }
 
-const REGISTRARS: &[(super::SandboxFlags, &str)] = &[
-    (super::SandboxFlags::Crypto, "crypto"),
-    (super::SandboxFlags::DateTime, "datetime"),
-    (super::SandboxFlags::Database, "database"),
-    (super::SandboxFlags::FileSystem, "fs"),
-    (super::SandboxFlags::HttpClient, "http"),
-    (super::SandboxFlags::HttpServer, "http"),
-    (super::SandboxFlags::AstraSerde, "serde"),
-    (super::SandboxFlags::Templates, "templates"),
-    (super::SandboxFlags::Utils, "utils"),
+const REGISTRARS: &[(super::SandboxFlag, &str)] = &[
+    (super::SandboxFlag::Crypto, "crypto"),
+    (super::SandboxFlag::DateTime, "datetime"),
+    (super::SandboxFlag::Database, "database"),
+    (super::SandboxFlag::FileSystem, "fs"),
+    (super::SandboxFlag::HttpClient, "http"),
+    (super::SandboxFlag::HttpServer, "http"),
+    (super::SandboxFlag::AstraSerde, "serde"),
+    (super::SandboxFlag::Templates, "templates"),
+    (super::SandboxFlag::Utils, "utils"),
 ];
 
 // TODO: prioritize flagged stdlib path
 async fn find_candidates(
     candidates: Vec<PathBuf>,
     runtime: &str,
-    allow_list: &[crate::components::SandboxFlags],
+    allow_list: &[crate::components::SandboxFlag],
 ) -> Option<(PathBuf, String)> {
     // Check from the packed files
     if let Some(contents) = crate::commands::PACKED_FILES.get() {

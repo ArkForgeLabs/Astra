@@ -43,7 +43,7 @@ enum AstraCLI {
         stdlib_path: Option<String>,
         /// Enables sandbox mode by removing access to dangerous standard library and behaviors
         #[arg(long, value_enum, value_delimiter = ',')]
-        allow: Vec<crate::components::SandboxFlags>,
+        allow: Vec<crate::components::SandboxFlag>,
         /// Extra arguments to pass to the script.
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         extra_args: Option<Vec<String>>,
