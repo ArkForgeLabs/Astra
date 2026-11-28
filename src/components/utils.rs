@@ -4,7 +4,6 @@ use mlua::{LuaSerdeExt, UserData};
 pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
     dotenv_function(lua)?;
     invalidate_cache(lua)?;
-    pprint(lua)?;
     AstraRegex::register_to_lua(lua)?;
     uuid_v4(lua)?;
     close_dbs(lua)?;
@@ -46,33 +45,17 @@ pub fn dotenv_function(lua: &mlua::Lua) -> mlua::Result<()> {
     )
 }
 
-pub fn pprint(lua: &mlua::Lua) -> mlua::Result<()> {
-    lua.globals().set(
-        "print",
-        lua.create_function(|_, args: mlua::MultiValue| {
-            for input in args.iter() {
-                if input.is_string()
-                    && let Ok(s) = input.to_string()
-                {
-                    print!("{} ", s);
-                } else if input.is_userdata() {
-                    print!("{input:?} ")
-                } else {
-                    print!("{input:#?} ")
-                }
-            }
-            println!();
-            Ok(())
-        })?,
-    )
-}
-
 pub fn getenv(lua: &mlua::Lua) -> mlua::Result<()> {
     lua.globals().set(
         "astra_internal__getenv",
         lua.create_function(|lua, key: String| {
             if let Ok(value) = std::env::var(key) {
-                Ok(lua.to_value(&value)?)
+                lua.to_value_with(
+                    &value,
+                    mlua::serde::SerializeOptions::new()
+                        .serialize_none_to_null(false)
+                        .serialize_unit_to_null(false),
+                )
             } else {
                 Ok(mlua::Value::Nil)
             }
@@ -94,7 +77,14 @@ pub fn setenv(lua: &mlua::Lua) -> mlua::Result<()> {
 pub fn uuid_v4(lua: &mlua::Lua) -> mlua::Result<()> {
     lua.globals().set(
         "astra_internal__uuid",
-        lua.create_function(|lua, _: ()| lua.to_value(&uuid::Uuid::new_v4()))?,
+        lua.create_function(|lua, _: ()| {
+            lua.to_value_with(
+                &uuid::Uuid::new_v4(),
+                mlua::serde::SerializeOptions::new()
+                    .serialize_none_to_null(false)
+                    .serialize_unit_to_null(false),
+            )
+        })?,
     )
 }
 
@@ -157,10 +147,16 @@ where
 fn spawn_task(lua: &mlua::Lua) -> mlua::Result<()> {
     lua.globals().set(
         "astra_internal__spawn_task",
-        lua.create_async_function(|_, callback: mlua::Function| async move {
+        lua.create_async_function(|lua, callback: mlua::Function| async move {
+            let registry_key = lua.create_registry_value(callback)?;
             Ok(create_async_function(async move {
-                if let Err(e) = callback.call_async::<()>(()).await {
-                    println!("Error running a task: {e}");
+                match lua.registry_value::<mlua::Function>(&registry_key) {
+                    Ok(callback) => {
+                        if let Err(e) = callback.call_async::<()>(()).await {
+                            println!("Error running a task: {e}");
+                        }
+                    }
+                    Err(e) => println!("Error getting the task from registry: {e}"),
                 }
             }))
         })?,
@@ -171,13 +167,20 @@ fn spawn_timeout(lua: &mlua::Lua) -> mlua::Result<()> {
     lua.globals().set(
         "astra_internal__spawn_timeout",
         lua.create_async_function(
-            |_, (callback, sleep_length): (mlua::Function, u64)| async move {
+            |lua, (callback, sleep_length): (mlua::Function, u64)| async move {
+                let registry_key = lua.create_registry_value(callback)?;
+
                 Ok(create_async_function(async move {
                     // sleep
                     tokio::time::sleep(std::time::Duration::from_millis(sleep_length)).await;
 
-                    if let Err(e) = callback.call_async::<()>(()).await {
-                        println!("Error running a task: {e}");
+                    match lua.registry_value::<mlua::Function>(&registry_key) {
+                        Ok(callback) => {
+                            if let Err(e) = callback.call_async::<()>(()).await {
+                                println!("Error running a task: {e}");
+                            }
+                        }
+                        Err(e) => println!("Error getting the task from registry: {e}"),
                     }
                 }))
             },
@@ -189,11 +192,18 @@ fn spawn_interval(lua: &mlua::Lua) -> mlua::Result<()> {
     lua.globals().set(
         "astra_internal__spawn_interval",
         lua.create_async_function(
-            |_, (callback, sleep_length): (mlua::Function, u64)| async move {
+            |lua, (callback, sleep_length): (mlua::Function, u64)| async move {
+                let registry_key = lua.create_registry_value(callback)?;
+
                 Ok(create_async_function(async move {
                     loop {
-                        if let Err(e) = callback.call_async::<()>(()).await {
-                            println!("Error running a task: {e}");
+                        match lua.registry_value::<mlua::Function>(&registry_key) {
+                            Ok(callback) => {
+                                if let Err(e) = callback.call_async::<()>(()).await {
+                                    println!("Error running a task: {e}");
+                                }
+                            }
+                            Err(e) => println!("Error getting the task from registry: {e}"),
                         }
 
                         // sleep

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-file_path="$1"
-token="$2"
-project_name="$3"
+server_path="$1"
+file_path="$2"
+token="$3"
+project_name="$4"
 file_name="$(basename "$file_path")"
 
 # Log size
-echo "Uploading file: $file_name"
+echo "Uploading file: $file_name to $server_path"
 ls -l "$file_path"
 
 response=$(curl -s \
-  -X POST "https://example.com/update" \
+  -X POST $server_path \
   -H "Accept: */*" \
   -H "User-Agent: Deployment" \
   -H "x-authorization: $token" \

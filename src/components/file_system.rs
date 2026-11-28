@@ -4,6 +4,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
     let lua_globals = lua.globals();
+    GlobResult::register_to_lua(lua)?;
 
     macro_rules! file_io_methods {
         ($name:expr, $method:expr) => {
@@ -20,7 +21,7 @@ pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
         "astra_internal__get_metadata",
         lua.create_async_function(|_, path: String| async {
             match tokio::fs::metadata(path).await {
-                Ok(result) => Ok(AstraFileMetadata(result)),
+                Ok(result) => Ok(AstraMetadata(result)),
                 Err(e) => Err(e.into_lua_err()),
             }
         })?,
@@ -37,9 +38,7 @@ pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
 
     lua_globals.set(
         "astra_internal__open_file",
-        lua.create_async_function(|_, path: String| async {
-            Ok(AstraFile(tokio::fs::File::open(path).await?))
-        })?,
+        lua.create_async_function(|_, path: String| async { AstraFile::new(path).await })?,
     )?;
 
     file_io_methods!("astra_internal__read_file_bytes", tokio::fs::read);
@@ -131,8 +130,20 @@ pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
 }
 
 #[derive(Debug)]
-struct AstraFile(tokio::fs::File);
-super::macros::impl_deref!(AstraFile, tokio::fs::File);
+struct AstraFile {
+    path: std::path::PathBuf,
+    content: tokio::fs::File,
+}
+impl AstraFile {
+    pub async fn new(path: impl Into<std::path::PathBuf>) -> mlua::Result<Self> {
+        let path = path.into();
+
+        Ok(Self {
+            content: tokio::fs::File::open(&path).await?,
+            path,
+        })
+    }
+}
 impl UserData for AstraFile {
     fn add_methods<M: mlua::UserDataMethods<Self>>(methods: &mut M) {
         macro_rules! file_io_methods {
@@ -141,7 +152,7 @@ impl UserData for AstraFile {
                     $name,
                     |_, mut this, buffer: AstraBufferMut| async move {
                         let mut bytes = buffer.lock().await;
-                        match this.$method(&mut *bytes).await {
+                        match this.content.$method(&mut *bytes).await {
                             Ok(result) => Ok(result),
                             Err(e) => Err(e.into_lua_err()),
                         }
@@ -149,14 +160,14 @@ impl UserData for AstraFile {
                 );
             };
         }
-
-        // methods.add_async_method_mut("", |_, mut this, buffer: AstraBufferMut| async move {
-        //     let mut bytes = buffer.0.lock().await;
-        //     match this.0.read(&mut *bytes).await {
-        //         Ok(result) => Ok(result),
-        //         Err(e) => Err(e.into_lua_err()),
-        //     }
-        // });
+        methods.add_method("path", |lua, this, _: ()| {
+            lua.to_value_with(
+                &this.path,
+                mlua::serde::SerializeOptions::new()
+                    .serialize_none_to_null(false)
+                    .serialize_unit_to_null(false),
+            )
+        });
 
         file_io_methods!("read", read);
         file_io_methods!("read_buf", read_buf);
@@ -168,9 +179,9 @@ impl UserData for AstraFile {
 }
 
 #[derive(Debug, Clone)]
-struct AstraFileMetadata(std::fs::Metadata);
-super::macros::impl_deref!(AstraFileMetadata, std::fs::Metadata);
-impl UserData for AstraFileMetadata {
+struct AstraMetadata(std::fs::Metadata);
+super::macros::impl_deref!(AstraMetadata, std::fs::Metadata);
+impl UserData for AstraMetadata {
     fn add_methods<M: mlua::UserDataMethods<Self>>(methods: &mut M) {
         macro_rules! file_metadata_methods {
             ($name:expr, $method:ident) => {
@@ -190,7 +201,7 @@ impl UserData for AstraFileMetadata {
         file_metadata_methods!("last_accessed", accessed);
         file_metadata_methods!("last_modified", modified);
         file_metadata_methods!("created_at", created);
-        file_metadata_methods!("file_type", AstraFileType, file_type);
+        file_metadata_methods!("type", AstraEntryType, file_type);
         file_metadata_methods!("file_permissions", AstraFilePermissions, permissions);
     }
 }
@@ -209,9 +220,9 @@ impl UserData for AstraFilePermissions {
 }
 
 #[derive(Debug, Clone)]
-struct AstraFileType(std::fs::FileType);
-super::macros::impl_deref!(AstraFileType, std::fs::FileType);
-impl UserData for AstraFileType {
+struct AstraEntryType(std::fs::FileType);
+super::macros::impl_deref!(AstraEntryType, std::fs::FileType);
+impl UserData for AstraEntryType {
     fn add_methods<M: mlua::UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method("is_file", |_, this, ()| Ok(this.is_file()));
         methods.add_method("is_dir", |_, this, ()| Ok(this.is_dir()));
@@ -230,9 +241,9 @@ impl UserData for AstraDirEntry {
                 Err(e) => Err(mlua::Error::runtime(format!("{e:?}"))),
             }
         });
-        methods.add_async_method("file_type", |_, this, ()| async move {
+        methods.add_async_method("type", |_, this, ()| async move {
             match this.file_type().await {
-                Ok(file_type) => Ok(AstraFileType(file_type)),
+                Ok(file_type) => Ok(AstraEntryType(file_type)),
                 Err(e) => Err(e.into_lua_err()),
             }
         });
@@ -240,5 +251,66 @@ impl UserData for AstraDirEntry {
             Some(path) => Ok(path.to_string()),
             None => Err(mlua::Error::runtime("Could not get the path")),
         });
+    }
+}
+
+pub struct GlobResult {
+    pub base_path: std::path::PathBuf,
+    pub entries: Vec<std::path::PathBuf>,
+}
+impl GlobResult {
+    pub fn register_to_lua(lua: &mlua::Lua) -> mlua::Result<()> {
+        lua.globals().set(
+            "astra_internal__parse_glob",
+            lua.create_function(|lua, path: String| {
+                let glob_result_table = lua.create_table()?;
+
+                let glob_result = Self::parse_glob_pattern(&path)?;
+                glob_result_table.set("base_path", glob_result.base_path)?;
+                glob_result_table.set("entries", glob_result.entries)?;
+
+                Ok(glob_result_table)
+            })?,
+        )?;
+
+        Ok(())
+    }
+
+    pub fn parse_glob_pattern(pattern: &str) -> mlua::Result<Self> {
+        // Convert glob pattern to Path
+        let pattern_path = std::path::Path::new(pattern);
+
+        // Determine base directory by finding the part before the first wildcard
+        let mut base_path = std::path::PathBuf::new();
+        for component in pattern_path.components() {
+            if let std::path::Component::Normal(os_str) = component {
+                let part = os_str.to_string_lossy();
+                if part.contains('*') || part.contains('?') || part.contains('[') {
+                    break;
+                }
+                base_path.push(part.as_ref());
+            } else {
+                base_path.push(component);
+            }
+        }
+
+        // Perform the actual glob matching
+        let mut results = Vec::new();
+        let globs = glob::glob(pattern).map_err(|e| e.into_lua_err())?;
+        for entry in globs {
+            let path = entry.map_err(|e| e.into_lua_err())?;
+
+            if let Ok(relative) = path.strip_prefix(&base_path) {
+                results.push(relative.to_path_buf());
+            } else {
+                // Fallback to full path if prefix can't be stripped
+                results.push(path);
+            }
+        }
+
+        Ok(Self {
+            base_path,
+            entries: results,
+        })
     }
 }

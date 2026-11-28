@@ -26,6 +26,7 @@ require("tests.database")(test)
 require("tests.python")(test)
 require("tests.python_tests")(test)
 require("tests.stores")(test)
+require("tests.sandbox")(test)
 
 print(
   "\n\n" .. string.char(27) .. "[32m" .. test.passes,

@@ -2,6 +2,163 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.52.0](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.51.2..v0.52.0) - 2026-10-24
+
+### Bug Fixes
+
+- **(sandbox)** getenv returns nil on non-safe mode - ([8529f8f](https://git.arkforge.net/ArkForgeLabs/Astra/commit/8529f8fab4b3091425c900385df0af18796f0dc5))
+- **(templating)** better template discovery - ([1d10bbd](https://git.arkforge.net/ArkForgeLabs/Astra/commit/1d10bbdd4a26ceb1a621b7563b5eb3935ad824a4))
+- **(templating)** remove index from the routes - ([118e26b](https://git.arkforge.net/ArkForgeLabs/Astra/commit/118e26bd308406ca1ac007a00fe30d3dfd996ee7))
+- sandboxing bugs on various VMs - ([2880e51](https://git.arkforge.net/ArkForgeLabs/Astra/commit/2880e51b641262a36f7461c814723a3ad8ebfab6))
+- pack command import bugs fixed - ([d5ab8a2](https://git.arkforge.net/ArkForgeLabs/Astra/commit/d5ab8a263983289d49e837b49ce7985dc12797c0))
+
+### Documentation
+
+- added sandboxing documentation - ([064484b](https://git.arkforge.net/ArkForgeLabs/Astra/commit/064484b37effd439b12ed509b4948f5f8211d09b))
+
+### Features
+
+- **(sandbox)** added cli flag structure - ([08e303d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/08e303d9dfd514175b2393efb1ab8599e03d2229))
+- **(sandbox)** Add all possible flags - ([b9048dd](https://git.arkforge.net/ArkForgeLabs/Astra/commit/b9048dd975e310dea32985e2aba70f66f4b2c8ca))
+- **(sandbox)** flags now work with component registration - ([5fb9d6b](https://git.arkforge.net/ArkForgeLabs/Astra/commit/5fb9d6bdde288965591bcdb88d73bad976cb38d0))
+- **(sandbox)** imports respect sandbox flags - ([f094a47](https://git.arkforge.net/ArkForgeLabs/Astra/commit/f094a47fedfc1bb7db099203ded334d1805a83b6))
+- **(sandbox)** add sandboxing tests - ([66871e5](https://git.arkforge.net/ArkForgeLabs/Astra/commit/66871e57888d7d72d52f845bb86758265a20d246))
+- replace Lua risky globals with Astra - ([14c3810](https://git.arkforge.net/ArkForgeLabs/Astra/commit/14c3810c8ba2fa708c181f3ea7babc9e63889c7c))
+
+### Miscellaneous Chores
+
+- **(datetime)** updated docs and README - ([22c5aeb](https://git.arkforge.net/ArkForgeLabs/Astra/commit/22c5aeb36583051a93efd3a3fcc2ced1451050dd))
+- update dependencies to the latest version - ([cd3c772](https://git.arkforge.net/ArkForgeLabs/Astra/commit/cd3c772c3d8a238c40292d1488f4d3378fee2365))
+
+### Refactoring
+
+- **(datetime)** logic bug fixes and code cleanup - ([98f333c](https://git.arkforge.net/ArkForgeLabs/Astra/commit/98f333cb4ddef009b5d1d05ac43d5bab4081319c))
+- **(datetime)** more cleanup, updated docs - ([ff07c85](https://git.arkforge.net/ArkForgeLabs/Astra/commit/ff07c85b88a8e7812e69851b5315a0381b3ea2f8))
+- **(sandbox)** moved the flags to a OnceLock - ([fc60b73](https://git.arkforge.net/ArkForgeLabs/Astra/commit/fc60b7364def435cb58e48187aae41c3e087e034))
+- **(sandbox)** rename safe and safety to sandbox - ([a53b7f7](https://git.arkforge.net/ArkForgeLabs/Astra/commit/a53b7f776fd5e1c4ca2f5efc921ebfdc38d8d2f1))
+- removed stdlib global - ([9cff733](https://git.arkforge.net/ArkForgeLabs/Astra/commit/9cff733de171aa0e18980d620cb69b495985316f))
+
+### Reviewed-on
+
+- https://git.arkforge.net/ArkForgeLabs/Astra/pulls/179 - ([5f34b2c](https://git.arkforge.net/ArkForgeLabs/Astra/commit/5f34b2cc579a23ac884f53fe1771fe8d377d1ac4))
+- https://git.arkforge.net/ArkForgeLabs/Astra/pulls/180 - ([d5446b7](https://git.arkforge.net/ArkForgeLabs/Astra/commit/d5446b71089142dc88fe109d9f6595a13f102b11))
+
+## [0.51.2](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.51.1..0.51.2) - 2026-07-04
+
+### Bug Fixes
+
+- incorrect delegation of native import - ([42efcc0](https://git.arkforge.net/ArkForgeLabs/Astra/commit/42efcc0cc5ff804621f53aa0e5a7fe6de289c71e))
+
+## [0.51.1](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.51.0..0.51.1) - 2026-07-03
+
+### Bug Fixes
+
+- attempt for fixing the upload tag to releases - ([94caf08](https://git.arkforge.net/ArkForgeLabs/Astra/commit/94caf086d681f5403c545fcc37b50b6b1932c379))
+- serde decode now correctly parses nulls - ([bc7781d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/bc7781da9726ad006cc1977b019f3d46ecc21d9b))
+- better null handling - ([8a61907](https://git.arkforge.net/ArkForgeLabs/Astra/commit/8a61907145b93fd2820bfafc7d1ea10e25d8cc09))
+- #175 imports now can fallback to native Lua - ([349bc52](https://git.arkforge.net/ArkForgeLabs/Astra/commit/349bc523947e070e75eae09dd85c741b7c70ce7a))
+- issues with native lua require - ([25d8b77](https://git.arkforge.net/ArkForgeLabs/Astra/commit/25d8b7782db1a028cc6e4bbb8d37abf12d5e7dc5))
+- updater issue with write - ([9d0ca97](https://git.arkforge.net/ArkForgeLabs/Astra/commit/9d0ca978ea4c30ef320c9142d1740782c1694ee5))
+
+### Features
+
+- http client can set many files and with names now in requests - ([ba84078](https://git.arkforge.net/ArkForgeLabs/Astra/commit/ba840784c38428fa71f8ce697cad911041d9003b))
+
+### Refactoring
+
+- rearranged the dependencies - ([fc6dede](https://git.arkforge.net/ArkForgeLabs/Astra/commit/fc6dede90742bf57162d53cd6a30d5bf60d99ef2))
+- better tests - ([38b3c9c](https://git.arkforge.net/ArkForgeLabs/Astra/commit/38b3c9ce059c5f6b86603e9ec55086da12a8bd2b))
+
+## [0.51.0](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.50.0..0.51.0) - 2026-06-28
+
+### Bug Fixes
+
+- publish crates on release creation - ([592bb3f](https://git.arkforge.net/ArkForgeLabs/Astra/commit/592bb3f8e64e7faba33b5ebabda8564ba4a59469))
+- using the correct crates.io tokens - ([e9dc853](https://git.arkforge.net/ArkForgeLabs/Astra/commit/e9dc85336477d53f93a29b8395d370c4ecd51eea))
+- builds on windows failing due to unix feature - ([dd93056](https://git.arkforge.net/ArkForgeLabs/Astra/commit/dd930561e31fb755f7d2b28152fdaed86cde65d7))
+- **(pack)** dependencies correctly identified and parsed - ([6cd65c8](https://git.arkforge.net/ArkForgeLabs/Astra/commit/6cd65c85c5776ea0f635cb8b0a5bc6851b293829))
+- **(pack)** commandline args - ([0d0b3c2](https://git.arkforge.net/ArkForgeLabs/Astra/commit/0d0b3c2848522b776ca7981e7dd3999ac9b882a2))
+- arg values now correctly start at 1 in Lua - ([61be79d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/61be79da46762f8aece847bebf1cb94f0504dd1d))
+- checkout url - ([1ad8284](https://git.arkforge.net/ArkForgeLabs/Astra/commit/1ad8284298c96518f4c1cb05dafae5805b6a731e))
+- checks if mdbook is installed at all - ([7de129d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/7de129dc82e459b80e1d434fdb364ffacffedf7e))
+- fix-docs (#170) - ([16cf625](https://git.arkforge.net/ArkForgeLabs/Astra/commit/16cf625a86af7bad4a885dd8ddfffa073574e57d))
+- https://git.arkforge.net/ArkForgeLabs/Astra/pulls/170 - ([16cf625](https://git.arkforge.net/ArkForgeLabs/Astra/commit/16cf625a86af7bad4a885dd8ddfffa073574e57d))
+- .luarc.json correctly stating the stdlib directory - ([279d7e3](https://git.arkforge.net/ArkForgeLabs/Astra/commit/279d7e32bc815e03c8268256c64841e08c86657a))
+- chmod issues on unix - ([696bd14](https://git.arkforge.net/ArkForgeLabs/Astra/commit/696bd148f77d49618d9631de149a1a6743ab70f6))
+- luau http request headers type - ([235333c](https://git.arkforge.net/ArkForgeLabs/Astra/commit/235333ce127b046f520887924a6d0cde4af72eae))
+- luau JSON return from Buffer have correct type now - ([f577eaf](https://git.arkforge.net/ArkForgeLabs/Astra/commit/f577eaf8df5aaf1481ed8b13bd11e11e94e9a926))
+- export function now copies stylua formatting as well - ([62cb493](https://git.arkforge.net/ArkForgeLabs/Astra/commit/62cb49371b9122687ca4a7ff7ba400bd01818ed0))
+- update stylua syntax appropriately on export - ([cc017a0](https://git.arkforge.net/ArkForgeLabs/Astra/commit/cc017a00a24b95f0e8d1a990de2068037b15ee6a))
+- upstream relative import fixes - ([1e7dedf](https://git.arkforge.net/ArkForgeLabs/Astra/commit/1e7dedf16d4b4a889910d33d7017cc0ceb1f585e))
+- lua import notation - ([eb7c5d8](https://git.arkforge.net/ArkForgeLabs/Astra/commit/eb7c5d8a0c6d3b59351de7ed8d4529e67622a682))
+- self importing loops in some scenarios - ([6d46be4](https://git.arkforge.net/ArkForgeLabs/Astra/commit/6d46be4ad7a307ddd92ac10d92952a3dee0a8e60))
+
+### Documentation
+
+- fix mdbook overwriting everything in ./docs - ([1ed761d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/1ed761d1bc29f036cdf7077ac0ca35b58f8e3959))
+- separate the steps for build and copy - ([396696a](https://git.arkforge.net/ArkForgeLabs/Astra/commit/396696af074f9b1c513115a773c7d31e0c15903a))
+- bring back cache for mdbook - ([ba5f279](https://git.arkforge.net/ArkForgeLabs/Astra/commit/ba5f27993a0c6cd9b27a3b225cb1787b5c381196))
+- moved the docs action to forgejo instead - ([b461ce8](https://git.arkforge.net/ArkForgeLabs/Astra/commit/b461ce8b2c78d1a0ee5bf27a0be65a70e72246da))
+- attempt to preserve the generated doc structure - ([e9b987e](https://git.arkforge.net/ArkForgeLabs/Astra/commit/e9b987e8af947bdc760ba9c6b216faa0931a8f37))
+
+### Features
+
+- added build command - ([a525b2a](https://git.arkforge.net/ArkForgeLabs/Astra/commit/a525b2a0ca2efe834966e321fd526dab5fe5714c))
+- added initial dependency resolution - ([75308b8](https://git.arkforge.net/ArkForgeLabs/Astra/commit/75308b8daace33fbb0f90026f25ba41d9cd0c7a3))
+- adding the command for build and parsing at imports - ([70cd120](https://git.arkforge.net/ArkForgeLabs/Astra/commit/70cd1206cc6718c3eabd26558d210c182088f79e))
+- details of the entry file for packer - ([071032d](https://git.arkforge.net/ArkForgeLabs/Astra/commit/071032d69a3a0f96223609f52b712fa9d5730a93))
+- nested imports - ([ed323fe](https://git.arkforge.net/ArkForgeLabs/Astra/commit/ed323fe4e92547280b67c09f4105a7909c577663))
+
+### Refactoring
+
+- [**breaking**] renamed `export` command to `init` - ([ac313ae](https://git.arkforge.net/ArkForgeLabs/Astra/commit/ac313aebcd9f283d701af567c5eed9af1f0cde80))
+
+### Reviewed-on
+
+- https://git.arkforge.net/ArkForgeLabs/Astra/pulls/172 - ([6623ca2](https://git.arkforge.net/ArkForgeLabs/Astra/commit/6623ca25025d4ad2a78abd4d85b6344bf6c26ce2))
+
+## [0.50.0](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.49.0..v0.50.0) - 2026-06-08
+
+### Features
+
+- added `fs.parse_glob` function - ([42da9a9](https://git.arkforge.net/ArkForgeLabs/Astra/commit/42da9a90bd39d1ebae3d177adf5ef253c0ddaa79))
+- better debug server for templates - ([109a12b](https://git.arkforge.net/ArkForgeLabs/Astra/commit/109a12bfe52d4293c837bf3a4d32e987e3a54c02))
+
+### Miscellaneous Chores
+
+- updated MSRV to 1.94 - ([b07ef2f](https://git.arkforge.net/ArkForgeLabs/Astra/commit/b07ef2fb1b9f03d97c8c193c45a042e8d5ca1c12))
+
+### Refactoring
+
+- get the runtime export on non-luau - ([122bc19](https://git.arkforge.net/ArkForgeLabs/Astra/commit/122bc1939b9d346ef76a9672cd2e8afbe2a06a88))
+- moved `FileType` to `EntryType` - ([79626c9](https://git.arkforge.net/ArkForgeLabs/Astra/commit/79626c987f9ffdeda0fd5b5b0accf5b8bf25fb52))
+- moved `FileMetadata` to `Metadata` - ([79626c9](https://git.arkforge.net/ArkForgeLabs/Astra/commit/79626c987f9ffdeda0fd5b5b0accf5b8bf25fb52))
+- moved `FileMetadata.file_type` to `Metadata.type` - ([79626c9](https://git.arkforge.net/ArkForgeLabs/Astra/commit/79626c987f9ffdeda0fd5b5b0accf5b8bf25fb52))
+- moved all the fs `.file_type()` to `.type()` - ([846b419](https://git.arkforge.net/ArkForgeLabs/Astra/commit/846b419a7ec34dce6f1fc49d009719f3e58a78fb))
+
+## [0.49.0](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.48.0..v0.49.0) - 2026-05-31
+
+### Bug Fixes
+
+- ctrl+c working and argv never empty - ([3ac2ea0](https://git.arkforge.net/ArkForgeLabs/Astra/commit/3ac2ea05693e147ec960d3e64ab9628956531df5))
+- imported script using correct name now on errors - ([7f18d99](https://git.arkforge.net/ArkForgeLabs/Astra/commit/7f18d9946cb59ddf65313938c5aae5ed88b30faf))
+- stack issue of async task spanws - ([dc38828](https://git.arkforge.net/ArkForgeLabs/Astra/commit/dc388282a3b248d9292db7bdf635aecd62d516b7))
+- doc link issues - ([29547f8](https://git.arkforge.net/ArkForgeLabs/Astra/commit/29547f80075c1807d7878c833b93aa030895cf23))
+- errors can format filename better - ([8940e1c](https://git.arkforge.net/ArkForgeLabs/Astra/commit/8940e1cff6816c94d2d2ac679bab91d8ebcd17eb))
+
+### Documentation
+
+- updated the docs location and README - ([3be013e](https://git.arkforge.net/ArkForgeLabs/Astra/commit/3be013e84a1787754989beb38869045cb5f3c7e2))
+
+### Features
+
+- RUNTIME spec added https//gist.github.com/Bottersnike/001470cbbb0cd63d9790a542ed5be1bf - ([bc26081](https://git.arkforge.net/ArkForgeLabs/Astra/commit/bc26081bb5be7cdd166134e7a45c090b2f5459f2))
+
+### Miscellaneous Chores
+
+- Moved back to Apache-2.0 license - ([579aee3](https://git.arkforge.net/ArkForgeLabs/Astra/commit/579aee317a642595ba0c4355b26058c48cc50226))
+- updated sqlx to 0.9.0 - ([fd924a1](https://git.arkforge.net/ArkForgeLabs/Astra/commit/fd924a15372d6604eae8941a69c65682c7917b6b))
+
 ## [0.48.0](https://git.arkforge.net/ArkForgeLabs/Astra/compare/v0.47.0..0.48.0) - 2026-05-18
 
 ### BREAKING
